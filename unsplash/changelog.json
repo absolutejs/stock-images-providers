@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "changed",
+					"summary": "Depends on @absolutejs/stock-images ^0.2.0, so every call through createProviderHttp (including the download notification Unsplash requires on selection) is recorded for stock_images_providers in @absolutejs/stock-images/health.",
+					"symbols": [
+						"createUnsplashProvider"
+					]
+				}
+			],
+			"date": "2026-12-22",
+			"version": "0.1.3"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Builds its manifest with typebox 1.x, which @absolutejs/manifest 0.10 requires; with @sinclair/typebox, its settings schema was not recognised as a TypeBox schema",
 					"symbols": [

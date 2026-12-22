@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/stock-images-unsplash",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Server-side Unsplash search, attribution and selection tracking provider for AbsoluteJS stock images.",
   "type": "module",
   "license": "Apache-2.0",
@@ -44,7 +44,7 @@
     "@absolutejs/manifest": "^0.10.0",
     "typebox": "^1.4.8",
     "zod": "4.6.7",
-    "@absolutejs/stock-images": "^0.1.3"
+    "@absolutejs/stock-images": "^0.2.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
