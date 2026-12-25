@@ -1,4 +1,6 @@
 import {
+  registerStockProvider,
+  stockImageSchema,
   createProviderHttp,
   httpsUrl,
   parseImageId,
@@ -33,9 +35,7 @@ const photo = z.object({
 export interface UnsplashOptions extends ProviderOptions {
   appName: string;
 }
-export const createUnsplashProvider = (
-  options: UnsplashOptions,
-): StockImageProvider => {
+const build = (options: UnsplashOptions): StockImageProvider => {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(options.appName))
     throw new StockImageError("unsplash", "invalid_input");
   const request = createProviderHttp(
@@ -78,22 +78,33 @@ export const createUnsplashProvider = (
     },
     usage: { hotlinkRequired: true, selectionNotificationRequired: true },
   });
-  const read = (id: string, signal?: AbortSignal) =>
-    request(
+  const read = async (id: string, signal?: AbortSignal) => {
+    const item = await request(
       new URL(
         `https://api.unsplash.com/photos/${parseImageId("unsplash", id, /^[a-zA-Z0-9_-]+$/)}`,
       ),
       photo,
       signal,
     );
+    if (item.id !== id || !stockImageSchema.safeParse(normalize(item)).success)
+      throw new StockImageError("unsplash", "invalid_response");
+    return item;
+  };
   return {
     id: "unsplash",
     name: "Unsplash",
     get: async (id, signal) => normalize(await read(id, signal)),
-    async select(id, signal) {
+    async select(id, signal, approved) {
       const item = await read(id, signal);
       const download = new URL(item.links.download_location);
-      if (item.id !== id || download.pathname !== `/photos/${id}/download`)
+      if (
+        download.hash ||
+        (approved &&
+          JSON.stringify(stockImageSchema.parse(normalize(item))) !==
+            JSON.stringify(stockImageSchema.parse(approved))) ||
+        item.id !== id ||
+        download.pathname !== `/photos/${id}/download`
+      )
         throw new StockImageError("unsplash", "invalid_response");
       await request(
         download,
@@ -123,12 +134,25 @@ export const createUnsplashProvider = (
         }),
         signal,
       );
+      const images = data.results.map(normalize);
+      if (
+        images.length > parsed.perPage ||
+        new Set(images.map((x) => x.id)).size !== images.length ||
+        !images.every((x) => stockImageSchema.safeParse(x).success)
+      )
+        throw new StockImageError("unsplash", "invalid_response");
       return {
-        images: data.results.map(normalize),
+        images,
         page: parsed.page,
         nextPage: parsed.page < data.total_pages ? parsed.page + 1 : null,
         total: data.total,
       };
     },
   };
+};
+
+export const createUnsplashProvider = (options: UnsplashOptions) => {
+  return registerStockProvider(options, "unsplash", "Unsplash", (o) =>
+    build(o as UnsplashOptions),
+  );
 };

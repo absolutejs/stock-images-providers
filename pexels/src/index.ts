@@ -1,4 +1,7 @@
 import {
+  StockImageError,
+  registerStockProvider,
+  stockImageSchema,
   createProviderHttp,
   httpsUrl,
   parseImageId,
@@ -45,17 +48,15 @@ const normalize = (item: z.infer<typeof photo>): StockImage => ({
   license: { name: "Pexels License", url: "https://www.pexels.com/license/" },
   usage: { hotlinkRequired: false, selectionNotificationRequired: false },
 });
-export const createPexelsProvider = (
-  options: ProviderOptions,
-): StockImageProvider => {
+const build = (options: ProviderOptions): StockImageProvider => {
   const request = createProviderHttp(
     "pexels",
     "https://api.pexels.com",
     options,
     { Authorization: options.apiKey },
   );
-  const get = async (id: string, signal?: AbortSignal) =>
-    normalize(
+  const get = async (id: string, signal?: AbortSignal) => {
+    const result = normalize(
       await request(
         new URL(
           `https://api.pexels.com/v1/photos/${parseImageId("pexels", id, /^[1-9][0-9]*$/)}`,
@@ -64,6 +65,10 @@ export const createPexelsProvider = (
         signal,
       ),
     );
+    if (result.id !== id || !stockImageSchema.safeParse(result).success)
+      throw new StockImageError("pexels", "invalid_response");
+    return result;
+  };
   return {
     id: "pexels",
     name: "Pexels",
@@ -87,8 +92,17 @@ export const createPexelsProvider = (
         }),
         signal,
       );
+      const images = data.photos.map(normalize);
+      if (
+        data.page !== parsed.page ||
+        data.per_page !== parsed.perPage ||
+        images.length > parsed.perPage ||
+        new Set(images.map((x) => x.id)).size !== images.length ||
+        !images.every((x) => stockImageSchema.safeParse(x).success)
+      )
+        throw new StockImageError("pexels", "invalid_response");
       return {
-        images: data.photos.map(normalize),
+        images,
         page: data.page,
         total: data.total_results,
         nextPage:
@@ -97,3 +111,6 @@ export const createPexelsProvider = (
     },
   };
 };
+
+export const createPexelsProvider = (options: ProviderOptions) =>
+  registerStockProvider(options, "pexels", "Pexels", build);
