@@ -19,6 +19,7 @@ const photo = {
 };
 test("search hotlinks exact API URLs, maps square and includes attribution", async () => {
   const provider = createUnsplashProvider({
+    synthetic: true,
     apiKey: "key",
     appName: "absolutejs",
     transport: async (url, init) => {
@@ -39,6 +40,7 @@ test("search hotlinks exact API URLs, maps square and includes attribution", asy
 test("only selection tracks download and preserves returned query", async () => {
   const urls: string[] = [];
   const provider = createUnsplashProvider({
+    synthetic: true,
     apiKey: "key",
     appName: "absolutejs",
     transport: async (url) => {
@@ -57,6 +59,7 @@ test("only selection tracks download and preserves returned query", async () => 
 test("failed tracking prevents selection and hostile tracking paths never receive auth", async () => {
   let calls = 0;
   const provider = createUnsplashProvider({
+    synthetic: true,
     apiKey: "key",
     appName: "absolutejs",
     transport: async () => {
@@ -73,6 +76,7 @@ test("failed tracking prevents selection and hostile tracking paths never receiv
   await expect(provider.select("abc")).rejects.toThrow("invalid_response");
   expect(calls).toBe(1);
   const failing = createUnsplashProvider({
+    synthetic: true,
     apiKey: "key",
     appName: "absolutejs",
     transport: async (url) =>
@@ -81,4 +85,23 @@ test("failed tracking prevents selection and hostile tracking paths never receiv
         : Response.json(photo),
   });
   await expect(failing.select("abc")).rejects.toThrow("unavailable");
+});
+
+test("live direct calls are blocked and mismatched metadata is rejected", async () => {
+  let calls = 0;
+  const settings = {
+    appName: "studio",
+    apiKey: "fake",
+    transport: async () => {
+      calls++;
+      return Response.json(photo);
+    },
+  };
+  const live = createUnsplashProvider({ ...settings, singleAttempt: true });
+  await expect(live.select(String(photo.id))).rejects.toThrow("unauthorized");
+  expect(calls).toBe(0);
+  const offline = createUnsplashProvider({ ...settings, synthetic: true });
+  await expect(offline.get("999")).rejects.toThrow("invalid_response");
+  await expect(offline.select("999")).rejects.toThrow("invalid_response");
+  expect(calls).toBe(2);
 });

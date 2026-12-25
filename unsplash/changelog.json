@@ -5,6 +5,24 @@
 		{
 			"changes": [
 				{
+					"kind": "breaking",
+					"summary": "Require managed Unsplash calls and verify the approved hotlink and metadata before notification.",
+					"symbols": [
+						"createUnsplashProvider",
+						"UnsplashOptions"
+					],
+					"migration": {
+						"manual": true,
+						"instruction": "Use managedStockImages with one shared 0.3 installation, a protected ledger, verified host callbacks and single-attempt transport. Review legacy placements offline before enabling writes. See README."
+					}
+				}
+			],
+			"date": "2026-12-24",
+			"version": "0.2.0"
+		},
+		{
+			"changes": [
+				{
 					"kind": "changed",
 					"summary": "Depends on @absolutejs/stock-images ^0.2.0, so every call through createProviderHttp (including the download notification Unsplash requires on selection) is recorded for stock_images_providers in @absolutejs/stock-images/health.",
 					"symbols": [

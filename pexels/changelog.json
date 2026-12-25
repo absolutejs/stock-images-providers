@@ -5,6 +5,23 @@
 		{
 			"changes": [
 				{
+					"kind": "breaking",
+					"summary": "Require managed Pexels calls and verify exact photo identity, attribution and bounded pages.",
+					"symbols": [
+						"createPexelsProvider"
+					],
+					"migration": {
+						"manual": true,
+						"instruction": "Use managedStockImages with one shared 0.3 installation, a protected ledger, verified host callbacks and single-attempt transport. Review legacy placements offline before enabling writes. See README."
+					}
+				}
+			],
+			"date": "2026-12-24",
+			"version": "0.2.0"
+		},
+		{
+			"changes": [
+				{
 					"kind": "changed",
 					"summary": "Depends on @absolutejs/stock-images ^0.2.0, so every call through createProviderHttp is recorded for stock_images_providers in @absolutejs/stock-images/health.",
 					"symbols": [

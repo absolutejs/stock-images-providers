@@ -7,6 +7,10 @@
     "unsplash"
   ],
   "scripts": {
-    "check:package": "bun run --filter './*' check:package"
+    "check:package": "bun run --filter './*' check:package && bun test tests/managed.test.ts"
+  },
+  "devDependencies": {
+    "@absolutejs/blob": "0.10.2",
+    "@absolutejs/stock-images": "0.3.0"
   }
 }

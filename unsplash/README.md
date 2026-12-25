@@ -1,11 +1,8 @@
-# @absolutejs/stock-images-unsplash
+# Unsplash 0.2
 
-Server-side Unsplash search, attribution and selection tracking provider for AbsoluteJS stock images.
+Pass createUnsplashProvider({ apiKey, appName, singleAttempt: true, transport }) to [managedStockImages](https://github.com/absolutejs/stock-images#readme). Use managedStockImages with one shared 0.3 installation, a protected ledger, verified host callbacks and single-attempt transport. Review legacy placements offline before enabling writes. Supply server-only credentials and host egress restricted to https://api.unsplash.com with redirects and all retries disabled. Preserve image links, attribution, usage and license fields. A live provider rejects direct calls. Only use synthetic: true with an offline stub.
 
 Server-side only: keep provider keys out of browser bundles and generated projects.
-Search results retain provider descriptions, original image URLs, dimensions, attribution and license links. Metadata is not visual proof of what an image depicts; review the actual image before claiming specific equipment, people or services.
-
-Call `select(id)` only when actually inserting an image. Unsplash records its required download notification before selection succeeds. Do not repeatedly call selection during render, search or hover. A failed notification means insertion must not proceed. The caller owns duplicate-click prevention and durable insertion records.
 
 Search returns pagination per provider. Failures remain distinguishable from empty results. Keys and upstream error bodies are never included in error messages. Requests time out and reject redirects. Cancellation is supported.
 
@@ -14,3 +11,4 @@ Preserve the returned attribution and hotlink requirements wherever images are u
 Provider documentation: [Unsplash](https://unsplash.com/documentation), [Pexels](https://www.pexels.com/api/documentation/).
 
 Live credentials are not included. Automated tests use synthetic API-shaped responses, not live-provider acceptance.
+Use managed selection only for an approved insertion. Never notify on search, render or hover. Hold missing notification acknowledgements for independent review.

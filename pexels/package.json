@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/stock-images-pexels",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Server-side Pexels search and selection provider for AbsoluteJS stock images.",
   "type": "module",
   "license": "Apache-2.0",
@@ -44,7 +44,7 @@
     "@absolutejs/manifest": "^0.10.0",
     "typebox": "^1.4.8",
     "zod": "4.6.7",
-    "@absolutejs/stock-images": "^0.2.0"
+    "@absolutejs/stock-images": "^0.3.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

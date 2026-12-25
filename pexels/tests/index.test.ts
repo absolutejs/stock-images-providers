@@ -16,6 +16,7 @@ const photo = {
 };
 test("search preserves metadata, pagination, and server auth", async () => {
   const provider = createPexelsProvider({
+    synthetic: true,
     apiKey: "test-key",
     transport: async (url, init) => {
       expect(url.searchParams.get("orientation")).toBe("square");
@@ -40,9 +41,12 @@ test("search preserves metadata, pagination, and server auth", async () => {
   });
 });
 test("rejects missing key, path injection, unexpected image host and upstream errors", async () => {
-  expect(() => createPexelsProvider({ apiKey: "" })).toThrow("unauthorized");
+  expect(() => createPexelsProvider({ synthetic: true, apiKey: "" })).toThrow(
+    "unauthorized",
+  );
   let calls = 0;
   const provider = createPexelsProvider({
+    synthetic: true,
     apiKey: "key",
     transport: async () => {
       calls++;
@@ -56,6 +60,7 @@ test("rejects missing key, path injection, unexpected image host and upstream er
   expect(calls).toBe(0);
   await expect(provider.get("1")).rejects.toThrow("invalid_response");
   const limited = createPexelsProvider({
+    synthetic: true,
     apiKey: "key",
     transport: async () =>
       new Response("secret upstream body", {
@@ -67,4 +72,23 @@ test("rejects missing key, path injection, unexpected image host and upstream er
     code: "rate_limited",
     retryAfterSeconds: 30,
   });
+});
+
+test("live direct calls are blocked and mismatched metadata is rejected", async () => {
+  let calls = 0;
+  const settings = {
+    appName: "studio",
+    apiKey: "fake",
+    transport: async () => {
+      calls++;
+      return Response.json(photo);
+    },
+  };
+  const live = createPexelsProvider({ ...settings, singleAttempt: true });
+  await expect(live.select(String(photo.id))).rejects.toThrow("unauthorized");
+  expect(calls).toBe(0);
+  const offline = createPexelsProvider({ ...settings, synthetic: true });
+  await expect(offline.get("999")).rejects.toThrow("invalid_response");
+  await expect(offline.select("999")).rejects.toThrow("invalid_response");
+  expect(calls).toBe(2);
 });
