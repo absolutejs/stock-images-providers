@@ -5,15 +5,25 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Ship offline stock-images-pexels diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.2.1"
+		},
+		{
+			"changes": [
+				{
 					"kind": "breaking",
+					"migration": {
+						"instruction": "Use managedStockImages with one shared 0.3 installation, a protected ledger, verified host callbacks and single-attempt transport. Review legacy placements offline before enabling writes. See README.",
+						"manual": true
+					},
 					"summary": "Require managed Pexels calls and verify exact photo identity, attribution and bounded pages.",
 					"symbols": [
 						"createPexelsProvider"
-					],
-					"migration": {
-						"manual": true,
-						"instruction": "Use managedStockImages with one shared 0.3 installation, a protected ledger, verified host callbacks and single-attempt transport. Review legacy placements offline before enabling writes. See README."
-					}
+					]
 				}
 			],
 			"date": "2026-12-24",

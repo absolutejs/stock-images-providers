@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/stock-images-pexels",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Server-side Pexels search and selection provider for AbsoluteJS stock images.",
   "type": "module",
   "license": "Apache-2.0",
@@ -14,7 +14,8 @@
     "LICENSE",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "diagnostics.mjs"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -27,7 +28,8 @@
       "types": "./dist/manifest.d.ts",
       "import": "./dist/manifest.js"
     },
-    "./manifest.json": "./dist/manifest.json"
+    "./manifest.json": "./dist/manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "publishConfig": {
     "access": "public"
@@ -53,6 +55,8 @@
     "@absolutejs/changelog": "^0.10.0"
   },
   "absolutejs": {
-    "manifestContract": 2
+    "manifestContract": 2,
+    "doctorContract": 1,
+    "doctorHostChecks": true
   }
 }
