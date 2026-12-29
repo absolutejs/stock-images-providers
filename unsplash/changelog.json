@@ -5,16 +5,26 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Ship offline stock-images-unsplash diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.2.1"
+		},
+		{
+			"changes": [
+				{
 					"kind": "breaking",
+					"migration": {
+						"instruction": "Use managedStockImages with one shared 0.3 installation, a protected ledger, verified host callbacks and single-attempt transport. Review legacy placements offline before enabling writes. See README.",
+						"manual": true
+					},
 					"summary": "Require managed Unsplash calls and verify the approved hotlink and metadata before notification.",
 					"symbols": [
 						"createUnsplashProvider",
 						"UnsplashOptions"
-					],
-					"migration": {
-						"manual": true,
-						"instruction": "Use managedStockImages with one shared 0.3 installation, a protected ledger, verified host callbacks and single-attempt transport. Review legacy placements offline before enabling writes. See README."
-					}
+					]
 				}
 			],
 			"date": "2026-12-24",
